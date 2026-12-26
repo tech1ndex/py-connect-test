@@ -1,49 +1,44 @@
-from __future__ import annotations
+from typing import Annotated
 
-import sys
-
+import httpx
 import typer
+from loguru import logger
 
 from py_connect_test.services.http import HttpTest
 from py_connect_test.setup_logger import setup_logger
 
-app = typer.Typer(help="Http Connection Test")
-
-logger = setup_logger()
+app = typer.Typer(help="HTTP connection test")
 
 
 @app.callback(invoke_without_command=True)
 def callback(ctx: typer.Context) -> None:
     if ctx.invoked_subcommand is None:
         typer.echo(ctx.get_help())
-        sys.exit(0)
 
 
 @app.command()
 def test(
-    insecure: bool = typer.Option(
-        False,
-        "-i",
-        "--insecure",
-        help="Bypass Certificate Checking",
-    ),
-    alerts: bool = typer.Option(
-        False,
-        "-a",
-        "--alerts",
-        help="Send Alert to Webhook (WEBHOOK_URL env variable)",
-    ),
-):
+    insecure: Annotated[bool, typer.Option("-i", "--insecure", help="Bypass certificate checking")] = False,
+    alerts: Annotated[bool, typer.Option("-a", "--alerts", help="Send an alert to WEBHOOK_URL")] = False,
+) -> None:
     http_test = HttpTest(insecure=insecure)
-    status_code = http_test.get_status_code()
-    logger.success("Connected: {}", status_code)
-
-    if alerts:
-        alert = http_test.post_alerts()
-        logger.success("Alert response: {}", alert.status_code)
+    try:
+        status_code = http_test.get_status_code()
+        if status_code is None:
+            raise typer.Exit(1)
+        logger.success("Connected: {}", status_code)
+        if alerts:
+            logger.success("Alert response: {}", http_test.post_alerts().status_code)
+    except httpx.HTTPStatusError as error:
+        logger.error("HTTP request returned status {}", error.response.status_code)
+        raise typer.Exit(1) from None
+    except (httpx.RequestError, OSError, ValueError) as error:
+        logger.error("Connectivity test failed ({})", type(error).__name__)
+        raise typer.Exit(1) from None
 
 
 def main() -> None:
+    setup_logger()
     app()
 
 

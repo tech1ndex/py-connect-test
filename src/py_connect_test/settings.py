@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,6 +10,5 @@ class HttpSettings(BaseSettings):
 
 
 class AlertSettings(BaseSettings):
-
     webhook_url: str = "http://prometheus.local"
-    payload_file_path: str = "/app/src/py_connect_test/templates/alertmanager-payload.json"
+    payload_file_path: Path = Path(__file__).parent / "templates" / "alertmanager-payload.json"
