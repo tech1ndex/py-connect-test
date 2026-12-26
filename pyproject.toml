@@ -53,6 +53,8 @@ classifiers = [
 [tool.poetry.dependencies]
 python="^3.14"
 httpx="^0.28.1"
+anyio=">=4.14.2,<5"
+certifi=">=2026.10.23"
 typer="^0.25.0"
 loguru="^0.7.0"
 pydantic-settings="^2.14.1"
@@ -75,7 +77,7 @@ ruff = "^0.15.0"
 optional = true
 
 [tool.poetry.scripts]
-py_connect_test = "py_connect_test.main:app"
+py_connect_test = "py_connect_test.main:main"
 
 [tool.poetry.group.tests.dependencies]
 pytest = "^8.3.3"
@@ -184,7 +186,7 @@ line-length = 120
 # preview = true
 show-fixes = true
 src = ["src",]
-target-version = "py38"
+target-version = "py314"
 
 
 [tool.ruff.lint.flake8-quotes]
